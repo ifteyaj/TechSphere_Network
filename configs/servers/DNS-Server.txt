@@ -1,0 +1,57 @@
+! ============================================================
+! DNS SERVER CONFIGURATION
+! Server IP: 172.16.0.195/29 (Server Room VLAN 99)
+! ============================================================
+
+enable
+configure terminal
+
+hostname DNS-Server
+
+! --- Static IP Configuration ---
+interface GigabitEthernet0/0
+ ip address 172.16.0.195 255.255.255.248
+ no shutdown
+exit
+
+! --- Default Gateway ---
+ip default-gateway 172.16.0.193
+
+! ============================================================
+! DNS SERVICE (Packet Tracer Server)
+! ============================================================
+
+! In Packet Tracer, configure the DNS Service via the GUI:
+! 1. Go to Services tab → DNS
+! 2. Enable DNS Service: ON
+! 3. Add the following DNS Records:
+
+! --- A Records (Forward Lookup) ---
+! Record Name               | IP Address       | Record Type
+! -----------------------------------------------------------------
+! dhcp.techsphere.local     | 172.16.0.194     | A Record
+! dns.techsphere.local      | 172.16.0.195     | A Record
+! mail.techsphere.local     | 172.16.0.196     | A Record
+! www.techsphere.local      | 172.16.0.195     | A Record
+! admin.techsphere.local    | 172.16.0.65      | A Record
+! accounts.techsphere.local | 172.16.0.129     | A Record
+! it.techsphere.local       | 172.16.0.161     | A Record
+! software.techsphere.local | 172.16.0.1       | A Record
+! support.techsphere.local  | 172.16.0.97      | A Record
+
+! --- MX Record (Mail Exchange) ---
+! Record Name    | Mail Server          | Priority | Record Type
+! -----------------------------------------------------------------
+! techsphere.local | mail.techsphere.local | 10     | MX Record
+
+! ============================================================
+! DNS Testing Commands (From any PC):
+! ============================================================
+! nslookup dhcp.techsphere.local
+! nslookup dns.techsphere.local
+! nslookup mail.techsphere.local
+! nslookup www.techsphere.local
+
+! --- Save Configuration ---
+end
+write memory

@@ -1,0 +1,80 @@
+! ============================================================
+! DHCP SERVER CONFIGURATION
+! Server IP: 172.16.0.194/29 (Server Room VLAN 99)
+! ============================================================
+
+enable
+configure terminal
+
+hostname DHCP-Server
+
+! --- Static IP Configuration ---
+interface GigabitEthernet0/0
+ ip address 172.16.0.194 255.255.255.248
+ no shutdown
+exit
+
+! --- Default Gateway ---
+ip default-gateway 172.16.0.193
+
+! ============================================================
+! DHCP SERVICE CONFIGURATION
+! ============================================================
+
+! --- DHCP Pool: Administration (VLAN 10) ---
+ip dhcp pool ADMIN_POOL
+ network 172.16.0.64 255.255.255.224
+ default-router 172.16.0.65
+ dns-server 172.16.0.195
+ domain-name techsphere.local
+ lease 7
+exit
+
+! --- DHCP Pool: Accounts (VLAN 20) ---
+ip dhcp pool ACCOUNTS_POOL
+ network 172.16.0.128 255.255.255.224
+ default-router 172.16.0.129
+ dns-server 172.16.0.195
+ domain-name techsphere.local
+ lease 7
+exit
+
+! --- DHCP Pool: IT Support (VLAN 30) ---
+ip dhcp pool IT_POOL
+ network 172.16.0.160 255.255.255.224
+ default-router 172.16.0.161
+ dns-server 172.16.0.195
+ domain-name techsphere.local
+ lease 7
+exit
+
+! --- DHCP Pool: Server Room (VLAN 99) ---
+ip dhcp pool SERVER_POOL
+ network 172.16.0.192 255.255.255.248
+ default-router 172.16.0.193
+ dns-server 172.16.0.195
+ domain-name techsphere.local
+ lease 7
+exit
+
+! --- DHCP Pool: Software Team (VLAN 40) ---
+ip dhcp pool SOFTWARE_POOL
+ network 172.16.0.0 255.255.255.192
+ default-router 172.16.0.1
+ dns-server 172.16.0.195
+ domain-name techsphere.local
+ lease 7
+exit
+
+! --- DHCP Pool: Support Team (VLAN 50) ---
+ip dhcp pool SUPPORT_POOL
+ network 172.16.0.96 255.255.255.224
+ default-router 172.16.0.97
+ dns-server 172.16.0.195
+ domain-name techsphere.local
+ lease 7
+exit
+
+! --- Save Configuration ---
+end
+write memory

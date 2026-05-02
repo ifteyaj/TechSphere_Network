@@ -1,0 +1,91 @@
+! ============================================================
+! ROUTER-B CONFIGURATION (Building B)
+! Connected to: Software Team, Support Team
+! NAT configured for Building B subnets
+! ============================================================
+
+enable
+configure terminal
+
+! --- Hostname ---
+hostname Router-B
+
+! --- Console & Enable Passwords ---
+enable secret class123
+line console 0
+ password cisco
+ login
+ logging synchronous
+line vty 0 15
+ password cisco
+ login
+
+! --- Interface: Software Team VLAN 40 ---
+interface GigabitEthernet0/0/0
+ ip address 172.16.0.1 255.255.255.192
+ description Gateway - Software Team
+ no shutdown
+exit
+
+! --- Interface: Support Team VLAN 50 ---
+interface GigabitEthernet0/0/1
+ ip address 172.16.0.97 255.255.255.224
+ description Gateway - Support Team
+ no shutdown
+exit
+
+! --- Interface: WAN Link to Router-A ---
+interface GigabitEthernet0/0/2
+ ip address 172.16.0.202 255.255.255.252
+ description WAN Link to Router-A
+ no shutdown
+exit
+
+! --- Interface: Public/Internet-facing (NAT Outside) ---
+interface GigabitEthernet0/1/0
+ ip address 200.20.30.2 255.255.255.252
+ description Public NAT Interface
+ ip nat outside
+ no shutdown
+exit
+
+! ============================================================
+! RIP v2 CONFIGURATION (Router-B)
+! ============================================================
+router rip
+ version 2
+ no auto-summary
+ network 172.16.0.0
+ network 200.20.30.0
+ passive-interface GigabitEthernet0/0/0
+ passive-interface GigabitEthernet0/0/1
+exit
+
+! ============================================================
+! NAT CONFIGURATION (Building B Only)
+! ============================================================
+
+! --- Define ACL for internal networks to be NATed ---
+access-list 10 permit 172.16.0.0 0.0.0.63    ! Software Team
+access-list 10 permit 172.16.0.96 0.0.0.31   ! Support Team
+
+! --- NAT Overload (PAT) using public IP ---
+ip nat inside source list 10 interface GigabitEthernet0/1/0 overload
+
+! --- Mark Inside Interfaces ---
+interface GigabitEthernet0/0/0
+ ip nat inside
+exit
+
+interface GigabitEthernet0/0/1
+ ip nat inside
+exit
+
+! ============================================================
+! DEFAULT ROUTE TO INTERNET ---
+! ============================================================
+ip route 0.0.0.0 0.0.0.0 200.20.30.1
+
+! --- Save Configuration ---
+end
+write memory

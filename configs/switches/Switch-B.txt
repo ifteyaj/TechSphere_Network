@@ -1,0 +1,60 @@
+! ============================================================
+! SWITCH-B CONFIGURATION (Building B)
+! Multi-VLAN Switch: Software(40), Support(50)
+! ============================================================
+
+enable
+configure terminal
+
+! --- Hostname ---
+hostname Switch-B
+
+! --- Console & Enable Passwords ---
+enable secret class123
+line console 0
+ password cisco
+ login
+ logging synchronous
+line vty 0 15
+ password cisco
+ login
+
+! --- Create VLANs ---
+vlan 40
+ name SOFTWARE_TEAM
+exit
+
+vlan 50
+ name SUPPORT_TEAM
+exit
+
+! --- Configure Access Ports ---
+! FastEthernet0/1-10 → Software Team (VLAN 40)
+interface range FastEthernet0/1-10
+ switchport mode access
+ switchport access vlan 40
+ exit
+
+! FastEthernet0/11-20 → Support Team (VLAN 50)
+interface range FastEthernet0/11-20
+ switchport mode access
+ switchport access vlan 50
+ exit
+
+! --- Configure Trunk Port to Router-B ---
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 40,50
+ exit
+
+! --- SVI for Management ---
+interface Vlan40
+ ip address 172.16.0.1 255.255.255.192
+ no shutdown
+exit
+
+ip default-gateway 172.16.0.1
+
+! --- Save Configuration ---
+end
+write memory

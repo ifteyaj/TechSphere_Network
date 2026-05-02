@@ -1,0 +1,72 @@
+! ============================================================
+! ROUTER-A CONFIGURATION (Building A)
+! Connected to: Administration, Accounts, IT Support, Server Room
+! ============================================================
+
+enable
+configure terminal
+
+! --- Hostname ---
+hostname Router-A
+
+! --- Console & Enable Passwords ---
+enable secret class123
+line console 0
+ password cisco
+ login
+ logging synchronous
+line vty 0 15
+ password cisco
+ login
+
+! --- Interface: Administration VLAN 10 ---
+interface GigabitEthernet0/0/0
+ ip address 172.16.0.65 255.255.255.224
+ description Gateway - Administration
+ no shutdown
+exit
+
+! --- Interface: Accounts VLAN 20 ---
+interface GigabitEthernet0/0/1
+ ip address 172.16.0.129 255.255.255.224
+ description Gateway - Accounts
+ no shutdown
+exit
+
+! --- Interface: IT Support VLAN 30 ---
+interface GigabitEthernet0/0/2
+ ip address 172.16.0.161 255.255.255.224
+ description Gateway - IT Support
+ no shutdown
+exit
+
+! --- Interface: Server Room VLAN 99 ---
+interface GigabitEthernet0/0/3
+ ip address 172.16.0.193 255.255.255.248
+ description Gateway - Server Room
+ no shutdown
+exit
+
+! --- Interface: WAN Link to Router-B ---
+interface GigabitEthernet0/1/0
+ ip address 172.16.0.201 255.255.255.252
+ description WAN Link to Router-B
+ no shutdown
+exit
+
+! ============================================================
+! RIP v2 CONFIGURATION (Router-A)
+! ============================================================
+router rip
+ version 2
+ no auto-summary
+ network 172.16.0.0
+ passive-interface GigabitEthernet0/0/0
+ passive-interface GigabitEthernet0/0/1
+ passive-interface GigabitEthernet0/0/2
+ passive-interface GigabitEthernet0/0/3
+exit
+
+! --- Save Configuration ---
+end
+write memory

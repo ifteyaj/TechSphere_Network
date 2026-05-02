@@ -1,0 +1,83 @@
+! ============================================================
+! SWITCH-A CONFIGURATION (Building A)
+! Multi-VLAN Switch: Admin(10), Accounts(20), IT(30), Server(99)
+! ============================================================
+
+enable
+configure terminal
+
+! --- Hostname ---
+hostname Switch-A
+
+! --- Console & Enable Passwords ---
+enable secret class123
+line console 0
+ password cisco
+ login
+ logging synchronous
+line vty 0 15
+ password cisco
+ login
+
+! --- Create VLANs ---
+vlan 10
+ name ADMINISTRATION
+exit
+
+vlan 20
+ name ACCOUNTS
+exit
+
+vlan 30
+ name IT_SUPPORT
+exit
+
+vlan 99
+ name SERVER_ROOM
+exit
+
+! --- Configure Access Ports ---
+! FastEthernet0/1-5 → Administration (VLAN 10)
+interface range FastEthernet0/1-5
+ switchport mode access
+ switchport access vlan 10
+ exit
+
+! FastEthernet0/6-10 → Accounts (VLAN 20)
+interface range FastEthernet0/6-10
+ switchport mode access
+ switchport access vlan 20
+ exit
+
+! FastEthernet0/11-15 → IT Support (VLAN 30)
+interface range FastEthernet0/11-15
+ switchport mode access
+ switchport access vlan 30
+ exit
+
+! FastEthernet0/16-20 → Server Room (VLAN 99)
+interface range FastEthernet0/16-20
+ switchport mode access
+ switchport access vlan 99
+ exit
+
+! --- Configure Trunk Port to Router-A ---
+! GigabitEthernet0/1 → Router-A (Router-on-a-Stick alternative)
+! Note: In this design, each router interface connects to a separate
+! switch port, but we configure trunk as backup
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,99
+ exit
+
+! --- SVI (Optional - for management) ---
+interface Vlan99
+ ip address 172.16.0.193 255.255.255.248
+ no shutdown
+exit
+
+ip default-gateway 172.16.0.193
+
+! --- Save Configuration ---
+end
+write memory

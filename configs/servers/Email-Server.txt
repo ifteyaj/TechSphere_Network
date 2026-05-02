@@ -1,0 +1,100 @@
+! ============================================================
+! EMAIL SERVER CONFIGURATION
+! Server IP: 172.16.0.196/29 (Server Room VLAN 99)
+! ============================================================
+
+enable
+configure terminal
+
+hostname Email-Server
+
+! --- Static IP Configuration ---
+interface GigabitEthernet0/0
+ ip address 172.16.0.196 255.255.255.248
+ no shutdown
+exit
+
+! --- Default Gateway ---
+ip default-gateway 172.16.0.193
+
+! ============================================================
+! EMAIL SERVICE (Packet Tracer Server)
+! ============================================================
+
+! In Packet Tracer, configure the Email Service via the GUI:
+! 1. Go to Services tab → Email
+! 2. Set Domain Name: techsphere.local
+! 3. Enable SMTP and POP3 services: ON
+! 4. Create the following user accounts:
+
+! --- Email User Accounts ---
+! Username        | Password      | Email Address
+! -----------------------------------------------------------
+! admin           | admin123      | admin@techsphere.local
+! accounts_mgr    | acct123       | accounts_mgr@techsphere.local
+! it_admin        | itadmin123    | it_admin@techsphere.local
+! software_lead   | soft123       | software_lead@techsphere.local
+! support_lead    | support123    | support_lead@techsphere.local
+
+! ============================================================
+! PACKET TRACER EMAIL CLIENT SETUP (On each PC):
+! ============================================================
+
+! For each PC, open the Email Client and configure:
+
+! --- Admin PC ---
+! Your Name: Admin User
+! Email Address: admin@techsphere.local
+! Incoming Mail Server: 172.16.0.196
+! Outgoing Mail Server: 172.16.0.196
+! Username: admin
+! Password: admin123
+
+! --- Accounts PC ---
+! Your Name: Accounts Manager
+! Email Address: accounts_mgr@techsphere.local
+! Incoming Mail Server: 172.16.0.196
+! Outgoing Mail Server: 172.16.0.196
+! Username: accounts_mgr
+! Password: acct123
+
+! --- IT Support PC ---
+! Your Name: IT Administrator
+! Email Address: it_admin@techsphere.local
+! Incoming Mail Server: 172.16.0.196
+! Outgoing Mail Server: 172.16.0.196
+! Username: it_admin
+! Password: itadmin123
+
+! --- Software Team PC ---
+! Your Name: Software Lead
+! Email Address: software_lead@techsphere.local
+! Incoming Mail Server: 172.16.0.196
+! Outgoing Mail Server: 172.16.0.196
+! Username: software_lead
+! Password: soft123
+
+! --- Support Team PC ---
+! Your Name: Support Lead
+! Email Address: support_lead@techsphere.local
+! Incoming Mail Server: 172.16.0.196
+! Outgoing Mail Server: 172.16.0.196
+! Username: support_lead
+! Password: support123
+
+! ============================================================
+! EMAIL TESTING:
+! ============================================================
+! 1. From Admin PC: Compose email to accounts_mgr@techsphere.local
+!    Subject: "Welcome to TechSphere"
+!    Body: "Welcome to the new network setup!"
+!
+! 2. From Software PC: Compose email to it_admin@techsphere.local
+!    Subject: "Network Access Issue"
+!    Body: "Requesting access to server room."
+!
+! 3. Verify emails are delivered by checking inbox on recipient PC.
+
+! --- Save Configuration ---
+end
+write memory
